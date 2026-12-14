@@ -16,6 +16,7 @@ import { DEMO } from "./db.js";
 import { CrmContexto } from "./contexto.js";
 import { mapaVentas } from "./enlace.js";
 import NuevoClienteForm from "../forms/NuevoClienteForm.jsx";
+import VincularVentaForm from "../forms/VincularVentaForm.jsx";
 
 const SUBTABS = [
   ["hoy", "Hoy"],
@@ -132,6 +133,7 @@ export default function VentasTab({ ventas, doc, actualizar, abrirFicha }) {
     else if (a === "enl") acciones.avanzarWA(x, { fecha_enlace: hoy, fecha_propuesta: x.fecha_propuesta || hoy }, "enlace enviado");
     else if (a === "editarWA") setModal({ tipo: "lead", dato: x });
     else if (a === "alta") setModal({ tipo: "alta", dato: x });
+    else if (a === "vincular") setModal({ tipo: "vincular", dato: x });
     else if (a === "ficha") abrirFicha?.(x.id);
     else if (a === "agenda")
       setModal({
@@ -225,8 +227,22 @@ export default function VentasTab({ ventas, doc, actualizar, abrirFicha }) {
           actualizar={actualizar}
           llamada={modal.dato}
           onCerrar={cerrarModal}
+          onYaEsCliente={() => setModal({ tipo: "vincular", dato: modal.dato })}
           onCreado={(c, como) => {
             setCopiado(como === "vinculado" ? `Venta vinculada a ${c.nombre}` : `Cliente creado: ${c.nombre}`);
+            setTimeout(() => setCopiado(null), 2500);
+          }}
+        />
+      )}
+      {modal?.tipo === "vincular" && (
+        <VincularVentaForm
+          doc={doc}
+          actualizar={actualizar}
+          llamada={modal.dato}
+          onCerrar={cerrarModal}
+          onCrearNuevo={() => setModal({ tipo: "alta", dato: modal.dato })}
+          onHecho={(c) => {
+            setCopiado(`Venta vinculada a ${c.nombre}`);
             setTimeout(() => setCopiado(null), 2500);
           }}
         />

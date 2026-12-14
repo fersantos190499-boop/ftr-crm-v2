@@ -151,3 +151,29 @@ describe("ventasDeLaSemana", () => {
     expect(r.proximas).toEqual([]);
   });
 });
+
+import { buscarClientes } from "../ventas/enlace.js";
+describe("vincular a un cliente que ya existe", () => {
+  const cs = [
+    cliente({ nombre: "Ariadna Recio Gómez", estado: "Activo" }),
+    cliente({ nombre: "Adrián Recio", estado: "Finalizado" }),
+    cliente({ nombre: "Laura García", estado: "Activo" }),
+  ];
+  it("sugiere por apellido + inicial (errata Adriana/Ariadna)", () => {
+    const r = coincidenciasCliente(cs, { nombre: "Adriana Recio" });
+    expect(r.map((x) => [x.cliente.nombre, x.motivo])).toEqual([
+      ["Ariadna Recio Gómez", "mismo apellido"],
+      ["Adrián Recio", "mismo apellido"],
+    ]);
+  });
+  it("no sugiere solo por apellido si cambia la inicial", () => {
+    expect(coincidenciasCliente(cs, { nombre: "Marta García" })).toEqual([]);
+  });
+  it("buscador: palabras sueltas o principio de palabra, sin tildes", () => {
+    expect(buscarClientes(cs, "recio").map((c) => c.nombre)).toEqual(["Ariadna Recio Gómez", "Adrián Recio"]);
+    expect(buscarClientes(cs, "adri rec").map((c) => c.nombre)).toEqual(["Adrián Recio"]);
+    expect(buscarClientes(cs, "GOMEZ").map((c) => c.nombre)).toEqual(["Ariadna Recio Gómez"]);
+    expect(buscarClientes(cs, "  ")).toEqual([]);
+    expect(buscarClientes(cs, "zzz")).toEqual([]);
+  });
+});

@@ -75,9 +75,12 @@ export function TarjetaLlamada({ c, conAcciones = true, onAccion }) {
           (cliente ? (
             <Boton onClick={() => onAccion("ficha", cliente)}>Ver ficha</Boton>
           ) : (
-            <Boton variante="primario" onClick={() => onAccion("alta", c)}>
-              Crear cliente
-            </Boton>
+            <>
+              <Boton variante="primario" onClick={() => onAccion("vincular", c)}>
+                Ya es cliente
+              </Boton>
+              <Boton onClick={() => onAccion("alta", c)}>Crear cliente</Boton>
+            </>
           ))}
         <Boton onClick={() => onAccion("editar", c)}>Editar</Boton>
       </div>

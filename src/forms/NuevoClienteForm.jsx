@@ -14,7 +14,7 @@ const hoyIso = () => new Date().toISOString().slice(0, 10);
 // `llamada` (opcional): venta cerrada de la que sale el alta. Rellena el formulario
 // y deja el cliente enlazado a ella (cliente.venta). `doc` hace falta para avisar
 // de duplicados y para vincular con un cliente que ya existe.
-export default function NuevoClienteForm({ onCerrar, actualizar, doc, llamada, onCreado }) {
+export default function NuevoClienteForm({ onCerrar, actualizar, doc, llamada, onCreado, onYaEsCliente }) {
   const ini = llamada ? altaDesdeVenta(llamada) : {};
   const [nombre, setNombre] = useState(ini.nombre || "");
   const [modalidad, setModalidad] = useState(ini.modalidad || "3 meses");
@@ -99,6 +99,12 @@ export default function NuevoClienteForm({ onCerrar, actualizar, doc, llamada, o
       subtitulo={llamada ? "Datos sacados de la venta: revisa y completa." : undefined}
       onCerrar={onCerrar}
     >
+      {llamada && !yaEnlazado && onYaEsCliente && (
+        <div className="f-ya-cliente">
+          <span>¿Ya la tenías creada como cliente?</span>
+          <Boton onClick={onYaEsCliente}>Sí: buscar su ficha y vincular</Boton>
+        </div>
+      )}
       {yaEnlazado && (
         <div className="v-aviso-ambar">
           Esta venta ya tiene cliente: <b>{yaEnlazado.nombre}</b>. No hace falta crearlo otra vez.

@@ -97,12 +97,29 @@ export function coincidenciasCliente(clientes, { nombre, contacto }) {
       const q = normaNombre(c.nombre).split(" ");
       if (q.join(" ") === n) motivo = "mismo nombre";
       else if (p.length >= 2 && q.length >= 2 && p[0] === q[0] && p[1] === q[1]) motivo = "nombre parecido";
+      // Mismo apellido y misma inicial (p. ej. Adriana / Ariadna Recio): posible errata
+      else if (p.length >= 2 && q.length >= 2 && p[p.length - 1].length >= 4 && q.includes(p[p.length - 1]) && p[0][0] === q[0][0])
+        motivo = "mismo apellido";
     }
     if (motivo) out.push({ cliente: c, motivo, activo: esActivo(c) });
   }
   // Primero los activos, luego por fuerza de la coincidencia
-  const peso = { "mismo teléfono": 0, "mismo usuario": 0, "mismo nombre": 1, "nombre parecido": 2 };
+  const peso = { "mismo teléfono": 0, "mismo usuario": 0, "mismo nombre": 1, "nombre parecido": 2, "mismo apellido": 3 };
   return out.sort((a, b) => b.activo - a.activo || peso[a.motivo] - peso[b.motivo]);
+}
+
+// Buscador de clientes por nombre: todas las palabras escritas tienen que estar
+// (sin tildes ni mayúsculas, vale el principio de la palabra: "adri rec").
+export function buscarClientes(clientes, texto, max = 8) {
+  const ts = normaNombre(texto).split(" ").filter(Boolean);
+  if (!ts.length) return [];
+  return (clientes || [])
+    .filter((c) => {
+      const ps = normaNombre(c.nombre).split(" ");
+      return ts.every((t) => ps.some((p) => p.startsWith(t)));
+    })
+    .sort((a, b) => esActivo(b) - esActivo(a) || a.nombre.localeCompare(b.nombre))
+    .slice(0, max);
 }
 
 // Texto corto para avisar: "Ya es cliente activa: Ana López (mismo nombre)".

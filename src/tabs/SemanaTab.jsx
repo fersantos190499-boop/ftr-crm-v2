@@ -15,6 +15,7 @@ import { Boton } from "../components/ui.jsx";
 import Icono from "../components/Icono.jsx";
 import RenovacionForm from "../forms/RenovacionForm.jsx";
 import NuevoClienteForm from "../forms/NuevoClienteForm.jsx";
+import VincularVentaForm from "../forms/VincularVentaForm.jsx";
 import { ventasDeLaSemana } from "../ventas/enlace.js";
 import { fmtF, eur } from "../ventas/logica.js";
 
@@ -83,7 +84,7 @@ export default function SemanaTab({ doc, actualizar, abrirFicha, ventas, irATab 
   const hoy = hoyDias();
   const a = agendaSemanal(doc, hoy);
   const [formRenov, setFormRenov] = useState(null);
-  const [altaVenta, setAltaVenta] = useState(null);
+  const [altaVenta, setAltaVenta] = useState(null); // { l, modo: "alta" | "vincular" }
   // Ventas solo cuenta si está conectada y cargada (si no, Semana funciona igual que antes)
   const v = ventas?.estado === "listo" ? ventasDeLaSemana(ventas.V, doc.clientes, ventas.hoy) : VACIO_V;
   const irAVentas = () => irATab?.("ventas");
@@ -145,9 +146,12 @@ export default function SemanaTab({ doc, actualizar, abrirFicha, ventas, irATab 
             texto={l.nombre}
             sub={`cerró el ${fmtF(l.fecha_cierre || l.fecha_llamada)}${l.plan ? " · " + l.plan : ""}${l.contratado ? " · " + eur(l.contratado) : ""}`}
             accion={
-              <Boton variante="primario" onClick={() => setAltaVenta(l)}>
-                Crear cliente
-              </Boton>
+              <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                <Boton variante="primario" onClick={() => setAltaVenta({ l, modo: "vincular" })}>
+                  Ya es cliente
+                </Boton>
+                <Boton onClick={() => setAltaVenta({ l, modo: "alta" })}>Crear cliente</Boton>
+              </span>
             }
           />
         ))}
@@ -260,8 +264,23 @@ export default function SemanaTab({ doc, actualizar, abrirFicha, ventas, irATab 
         ))}
       </Seccion>
 
-      {altaVenta && (
-        <NuevoClienteForm doc={doc} actualizar={actualizar} llamada={altaVenta} onCerrar={() => setAltaVenta(null)} />
+      {altaVenta?.modo === "alta" && (
+        <NuevoClienteForm
+          doc={doc}
+          actualizar={actualizar}
+          llamada={altaVenta.l}
+          onCerrar={() => setAltaVenta(null)}
+          onYaEsCliente={() => setAltaVenta({ l: altaVenta.l, modo: "vincular" })}
+        />
+      )}
+      {altaVenta?.modo === "vincular" && (
+        <VincularVentaForm
+          doc={doc}
+          actualizar={actualizar}
+          llamada={altaVenta.l}
+          onCerrar={() => setAltaVenta(null)}
+          onCrearNuevo={() => setAltaVenta({ l: altaVenta.l, modo: "alta" })}
+        />
       )}
       {formRenov && (
         <RenovacionForm cliente={formRenov} actualizar={actualizar} onCerrar={() => setFormRenov(null)} />
