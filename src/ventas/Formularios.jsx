@@ -3,6 +3,24 @@
 
 import { useState } from "react";
 import { Modal, Boton, Campo, Selector, TextArea, Interruptor } from "../components/ui.jsx";
+import { useCrm } from "./contexto.js";
+import { coincidenciasCliente, textoCoincidencia } from "./enlace.js";
+
+// Aviso si la persona ya es (o fue) cliente del CRM. Solo avisa: no bloquea.
+function AvisoCliente({ nombre, contacto }) {
+  const { clientes } = useCrm();
+  if (!nombre || String(nombre).trim().length < 3) return null;
+  const cs = coincidenciasCliente(clientes, { nombre, contacto });
+  if (!cs.length) return null;
+  return (
+    <div className="v-aviso-ambar">
+      {cs.slice(0, 3).map((x) => (
+        <div key={x.cliente.id}>{textoCoincidencia(x)}</div>
+      ))}
+      {cs.some((x) => !x.activo) && !cs.some((x) => x.activo) && <div className="pista">Si cierra, sería una recuperación: vincúlala a su ficha al dar el alta.</div>}
+    </div>
+  );
+}
 import {
   PLANES,
   MOTIVOS,
@@ -65,6 +83,7 @@ export function LlamadaForm({ V, llamada, pref = {}, hoy, onGuardar, onBorrar, o
         <Campo label="Nombre" value={f.nombre} onChange={cambia("nombre")} />
         <Campo label="@usuario o teléfono" value={f.contacto} onChange={cambia("contacto")} />
       </div>
+      {nuevo && <AvisoCliente nombre={f.nombre} contacto={f.contacto} />}
       <Segmentos label="Canal" opciones={["Instagram", "WhatsApp"]} valor={f.canal} onChange={cambia("canal")} />
       {wa ? (
         <Segmentos label="Fuente (WhatsApp)" opciones={FUENTES_WA} valor={f.fuente} onChange={cambia("fuente")} />
@@ -220,6 +239,7 @@ export function LeadWAForm({ V, lead, hoy, onGuardar, onBorrar, onCerrar }) {
         <Campo label="Nombre" value={f.nombre} onChange={cambia("nombre")} />
         <Campo label="Teléfono" type="tel" value={f.telefono} onChange={cambia("telefono")} placeholder="+34 600 000 000" />
       </div>
+      {nuevo && <AvisoCliente nombre={f.nombre} contacto={f.telefono} />}
       {dups.length > 0 && (
         <div className="v-aviso-ambar">
           {dups.map((d) => (

@@ -15,6 +15,7 @@ import CobrosTab from "./tabs/CobrosTab.jsx";
 import ContenidoTab from "./tabs/ContenidoTab.jsx";
 import DatosTab from "./tabs/DatosTab.jsx";
 import VentasTab from "./ventas/VentasTab.jsx";
+import { useVentas } from "./ventas/useVentas.js";
 import FichaCliente from "./fichas/FichaCliente.jsx";
 import logo from "./assets/logo-blanco-recortado.png";
 
@@ -64,6 +65,7 @@ function CRM({ onSalir }) {
   const [tab, setTab] = useState("semana");
   const [fichaId, setFichaId] = useState(null);
   const [menu, setMenu] = useState(false);
+  const ventas = useVentas(); // Ventas (Supabase aparte): lo usan la pestaña Ventas y Semana
 
   if (!listo) {
     return (
@@ -155,9 +157,9 @@ function CRM({ onSalir }) {
             </div>
           </header>
 
-          {tab === "semana" && <SemanaTab doc={data} actualizar={actualizar} abrirFicha={abrirFicha} />}
+          {tab === "semana" && <SemanaTab doc={data} actualizar={actualizar} abrirFicha={abrirFicha} ventas={ventas} irATab={ir} />}
           {tab === "inicio" && <InicioTab doc={data} irATab={ir} abrirFicha={abrirFicha} />}
-          {tab === "ventas" && <VentasTab />}
+          {tab === "ventas" && <VentasTab ventas={ventas} doc={data} actualizar={actualizar} abrirFicha={abrirFicha} />}
           {tab === "clientes" &&<ClientesTab doc={data} actualizar={actualizar} abrirFicha={abrirFicha} />}
           {tab === "llamadas" && <LlamadasTab doc={data} actualizar={actualizar} abrirFicha={abrirFicha} />}
           {tab === "carreras" && <CarrerasTab doc={data} actualizar={actualizar} abrirFicha={abrirFicha} />}

@@ -1,6 +1,7 @@
 // Tarjetas de llamada y de lead de WhatsApp (mismas acciones que ftr-llamadas).
 
 import { Boton } from "../components/ui.jsx";
+import { useCrm } from "./contexto.js";
 import { COLOR_ESTADO_LLAMADA, ETAPA_COL, etapaWA, enlaceContacto, fmtF, haceDias } from "./logica.js";
 
 export function Contacto({ valor }) {
@@ -33,6 +34,8 @@ export function EstadoLlamada({ estado }) {
 }
 
 export function TarjetaLlamada({ c, conAcciones = true, onAccion }) {
+  const { porVenta } = useCrm();
+  const cliente = c.estado === "Cerrada" ? porVenta.get(String(c.id)) : null;
   const sub = [
     c.canal,
     c.origen,
@@ -52,6 +55,7 @@ export function TarjetaLlamada({ c, conAcciones = true, onAccion }) {
         <div className="v-tarjeta-estado">
           <EstadoLlamada estado={c.estado} />
           {c.revisar && <PildoraColor color="#b9770a">Revisar</PildoraColor>}
+          {cliente && <PildoraColor color="#15803d">Cliente ✓</PildoraColor>}
         </div>
       </div>
       <div className="v-acciones">
@@ -67,6 +71,14 @@ export function TarjetaLlamada({ c, conAcciones = true, onAccion }) {
             {c.estado === "Agendada" && <Boton onClick={() => onAccion("realizada", c)}>Hecha, decide luego</Boton>}
           </>
         )}
+        {c.estado === "Cerrada" &&
+          (cliente ? (
+            <Boton onClick={() => onAccion("ficha", cliente)}>Ver ficha</Boton>
+          ) : (
+            <Boton variante="primario" onClick={() => onAccion("alta", c)}>
+              Crear cliente
+            </Boton>
+          ))}
         <Boton onClick={() => onAccion("editar", c)}>Editar</Boton>
       </div>
     </div>

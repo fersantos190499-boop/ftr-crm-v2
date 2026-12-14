@@ -113,7 +113,7 @@ export default function ClientesTab({ doc, actualizar, abrirFicha }) {
         </div>
       )}
 
-      {alta && <NuevoClienteForm actualizar={actualizar} onCerrar={() => setAlta(false)} />}
+      {alta && <NuevoClienteForm doc={doc} actualizar={actualizar} onCerrar={() => setAlta(false)} />}
     </div>
   );
 }

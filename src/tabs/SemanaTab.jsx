@@ -14,6 +14,11 @@ import { fFecha, fFechaCorta, hoyDias, diasAIso } from "../lib/fechas.js";
 import { Boton } from "../components/ui.jsx";
 import Icono from "../components/Icono.jsx";
 import RenovacionForm from "../forms/RenovacionForm.jsx";
+import NuevoClienteForm from "../forms/NuevoClienteForm.jsx";
+import { ventasDeLaSemana } from "../ventas/enlace.js";
+import { fmtF, eur } from "../ventas/logica.js";
+
+const VACIO_V = { pendientes: [], proximas: [], sinAlta: [], total: 0 };
 
 function Seccion({ icono, titulo, n, children }) {
   if (!n) return null;
@@ -74,10 +79,14 @@ function FilaSimple({ tono, texto, sub, accion }) {
   );
 }
 
-export default function SemanaTab({ doc, actualizar, abrirFicha }) {
+export default function SemanaTab({ doc, actualizar, abrirFicha, ventas, irATab }) {
   const hoy = hoyDias();
   const a = agendaSemanal(doc, hoy);
   const [formRenov, setFormRenov] = useState(null);
+  const [altaVenta, setAltaVenta] = useState(null);
+  // Ventas solo cuenta si está conectada y cargada (si no, Semana funciona igual que antes)
+  const v = ventas?.estado === "listo" ? ventasDeLaSemana(ventas.V, doc.clientes, ventas.hoy) : VACIO_V;
+  const irAVentas = () => irATab?.("ventas");
 
   const rango = `${fFechaCorta(diasAIso(hoy))} — ${fFechaCorta(diasAIso(hoy + 6))}`;
 
@@ -101,7 +110,7 @@ export default function SemanaTab({ doc, actualizar, abrirFicha }) {
       cobros: d.cobros.map((c) => (c.id === cobroId ? { ...c, estado: "Cobrado" } : c)),
     }));
 
-  if (a.total === 0) {
+  if (a.total + v.total === 0) {
     return (
       <div className="vacio">
         <Icono nombre="ok" size={44} className="ico-vacio" />
@@ -118,13 +127,50 @@ export default function SemanaTab({ doc, actualizar, abrirFicha }) {
           <div className="pista">{rango}</div>
         </div>
         <div className="sem-total">
-          {a.total} <span>tareas</span>
+          {a.total + v.total} <span>tareas</span>
         </div>
       </div>
 
       <Seccion icono="telefono" titulo="Llamadas a hacer" n={a.llamadasHacer.length}>
         {a.llamadasHacer.map((it) => (
           <FilaLlamada key={it.clave} item={it} onHecha={(nota) => marcarLlamada(it, nota)} />
+        ))}
+      </Seccion>
+
+      <Seccion icono="euro" titulo="Ventas cerradas sin dar de alta" n={v.sinAlta.length}>
+        {v.sinAlta.map((l) => (
+          <FilaSimple
+            key={l.id}
+            tono="sem-vencido"
+            texto={l.nombre}
+            sub={`cerró el ${fmtF(l.fecha_cierre || l.fecha_llamada)}${l.plan ? " · " + l.plan : ""}${l.contratado ? " · " + eur(l.contratado) : ""}`}
+            accion={
+              <Boton variante="primario" onClick={() => setAltaVenta(l)}>
+                Crear cliente
+              </Boton>
+            }
+          />
+        ))}
+      </Seccion>
+
+      <Seccion icono="telefono" titulo="Llamadas de venta · falta el resultado" n={v.pendientes.length}>
+        {v.pendientes.map((l) => (
+          <FilaSimple
+            key={l.id}
+            texto={l.nombre}
+            sub={`${l.estado === "Realizada" ? "hecha" : "llamada"} ${fmtF(l.fecha_llamada)} · ${[l.canal, l.origen].filter(Boolean).join(" · ")}`}
+            accion={<Boton onClick={irAVentas}>Ir a Ventas</Boton>}
+          />
+        ))}
+      </Seccion>
+
+      <Seccion icono="reloj" titulo="Llamadas de venta esta semana" n={v.proximas.length}>
+        {v.proximas.map((l) => (
+          <FilaSimple
+            key={l.id}
+            texto={l.nombre}
+            sub={`${fmtF(l.fecha_llamada)} · ${[l.canal, l.origen].filter(Boolean).join(" · ")}`}
+          />
         ))}
       </Seccion>
 
@@ -214,6 +260,9 @@ export default function SemanaTab({ doc, actualizar, abrirFicha }) {
         ))}
       </Seccion>
 
+      {altaVenta && (
+        <NuevoClienteForm doc={doc} actualizar={actualizar} llamada={altaVenta} onCerrar={() => setAltaVenta(null)} />
+      )}
       {formRenov && (
         <RenovacionForm cliente={formRenov} actualizar={actualizar} onCerrar={() => setFormRenov(null)} />
       )}

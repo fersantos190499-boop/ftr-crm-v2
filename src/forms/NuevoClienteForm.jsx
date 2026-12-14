@@ -7,23 +7,45 @@ import { Modal, Campo, Selector, Interruptor, Boton, Aviso } from "../components
 import { LISTA_MODALIDADES } from "../lib/logica.js";
 import { nuevoCliente, cobrosParaCiclo, METODOS_PAGO } from "../lib/clientes.js";
 import { conPrueba } from "../lib/prueba.js";
+import { altaDesdeVenta, ventaDeLlamada, clienteDeVenta, coincidenciasCliente, textoCoincidencia } from "../ventas/enlace.js";
 
 const hoyIso = () => new Date().toISOString().slice(0, 10);
 
-export default function NuevoClienteForm({ onCerrar, actualizar }) {
-  const [nombre, setNombre] = useState("");
-  const [modalidad, setModalidad] = useState("3 meses");
-  const [fechaInicio, setFechaInicio] = useState(hoyIso());
-  const [fechaPago, setFechaPago] = useState(hoyIso());
-  const [importe, setImporte] = useState("");
-  const [fraccionado, setFraccionado] = useState(false);
-  const [numCuotas, setNumCuotas] = useState("3");
+// `llamada` (opcional): venta cerrada de la que sale el alta. Rellena el formulario
+// y deja el cliente enlazado a ella (cliente.venta). `doc` hace falta para avisar
+// de duplicados y para vincular con un cliente que ya existe.
+export default function NuevoClienteForm({ onCerrar, actualizar, doc, llamada, onCreado }) {
+  const ini = llamada ? altaDesdeVenta(llamada) : {};
+  const [nombre, setNombre] = useState(ini.nombre || "");
+  const [modalidad, setModalidad] = useState(ini.modalidad || "3 meses");
+  const [fechaInicio, setFechaInicio] = useState(ini.fechaInicio || hoyIso());
+  const [fechaPago, setFechaPago] = useState(ini.fechaPago || hoyIso());
+  const [importe, setImporte] = useState(ini.importe != null ? String(ini.importe) : "");
+  const [fraccionado, setFraccionado] = useState(!!ini.fraccionado);
+  const [numCuotas, setNumCuotas] = useState(ini.numCuotas || "3");
   const [metodo, setMetodo] = useState("Stripe");
-  const [primeraCobrada, setPrimeraCobrada] = useState(true);
+  const [primeraCobrada, setPrimeraCobrada] = useState(ini.primeraCobrada ?? true);
   const [objetivoCorto, setObjetivoCorto] = useState("");
   const [objetivoLargo, setObjetivoLargo] = useState("");
-  const [prueba, setPrueba] = useState(false);
+  const [prueba, setPrueba] = useState(!!ini.prueba);
   const [error, setError] = useState("");
+
+  const clientes = doc?.clientes || [];
+  const yaEnlazado = llamada ? clienteDeVenta(clientes, llamada.id) : null;
+  const parecidos = coincidenciasCliente(clientes, { nombre, contacto: llamada?.contacto }).filter(
+    (x) => x.cliente.id !== yaEnlazado?.id
+  );
+
+  // Persona que ya está en el CRM: se le pone la venta y no se crea otra ficha.
+  const vincular = (cliente) => {
+    const venta = ventaDeLlamada(llamada);
+    actualizar((d) => ({
+      ...d,
+      clientes: d.clientes.map((c) => (c.id === cliente.id ? { ...c, venta, actualizadoEn: new Date().toISOString() } : c)),
+    }));
+    onCreado?.(cliente, "vinculado");
+    onCerrar();
+  };
 
   const total = parseFloat(importe) || 0;
   const n = fraccionado ? Math.max(2, parseInt(numCuotas) || 3) : 1;
@@ -35,7 +57,9 @@ export default function NuevoClienteForm({ onCerrar, actualizar }) {
     if (!fechaPago) return setError("La fecha de pago es obligatoria.");
     if (!(total > 0)) return setError("El importe debe ser mayor que 0.");
 
-    const base = nuevoCliente({
+    if (llamada && clienteDeVenta(clientes, llamada.id))
+      return setError("Esta venta ya tiene su cliente creado.");
+    const base0 = nuevoCliente({
       nombre,
       modalidad,
       fechaInicio,
@@ -46,6 +70,7 @@ export default function NuevoClienteForm({ onCerrar, actualizar }) {
       objetivoCorto,
       objetivoLargo,
     });
+    const base = llamada ? { ...base0, venta: ventaDeLlamada(llamada) } : base0;
     const cliente = prueba ? conPrueba(base) : base;
 
     const cobros = cobrosParaCiclo({
@@ -59,16 +84,46 @@ export default function NuevoClienteForm({ onCerrar, actualizar }) {
       estadoPrimera: primeraCobrada ? "Cobrado" : "Pendiente",
     });
 
-    actualizar((d) => ({
-      ...d,
-      clientes: [...d.clientes, cliente],
-      cobros: [...d.cobros, ...cobros],
-    }));
+    actualizar((d) => {
+      // Doble comprobación sobre el documento más reciente (otro dispositivo pudo crearlo ya).
+      if (llamada && clienteDeVenta(d.clientes, llamada.id)) return d;
+      return { ...d, clientes: [...d.clientes, cliente], cobros: [...d.cobros, ...cobros] };
+    });
+    onCreado?.(cliente, "creado");
     onCerrar();
   };
 
   return (
-    <Modal titulo="Nuevo cliente" onCerrar={onCerrar}>
+    <Modal
+      titulo={llamada ? `Alta de cliente · ${llamada.nombre}` : "Nuevo cliente"}
+      subtitulo={llamada ? "Datos sacados de la venta: revisa y completa." : undefined}
+      onCerrar={onCerrar}
+    >
+      {yaEnlazado && (
+        <div className="v-aviso-ambar">
+          Esta venta ya tiene cliente: <b>{yaEnlazado.nombre}</b>. No hace falta crearlo otra vez.
+        </div>
+      )}
+      {parecidos.length > 0 && (
+        <div className="v-aviso-ambar">
+          <div style={{ marginBottom: llamada ? 6 : 0 }}>
+            <b>¿Es la misma persona?</b>
+          </div>
+          {parecidos.slice(0, 4).map((x) => (
+            <div className="v-coincide" key={x.cliente.id}>
+              <span>{textoCoincidencia(x)}</span>
+              {llamada && !yaEnlazado && (
+                <Boton onClick={() => vincular(x.cliente)}>{x.activo ? "Es esta: vincular" : "Es esta: vincular venta"}</Boton>
+              )}
+            </div>
+          ))}
+          {llamada && !yaEnlazado && (
+            <div className="pista" style={{ marginTop: 4 }}>
+              Si vuelve una ex-clienta, vincúlala y después usa «Renovar» en su ficha en vez de crear otra.
+            </div>
+          )}
+        </div>
+      )}
       <div className="form-grid">
         <Campo label="Nombre completo *" value={nombre} onChange={setNombre} ancho={2} />
 

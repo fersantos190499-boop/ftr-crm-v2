@@ -2353,3 +2353,11 @@ textarea.campo-input {
 .v-grafica .grafica-eje {
   font-size: 10px;
 }
+.v-coincide {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 3px 0;
+}

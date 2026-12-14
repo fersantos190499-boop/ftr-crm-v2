@@ -220,6 +220,38 @@ export default function FichaCliente({ cliente, doc, actualizar, onCerrar }) {
         )}
       </div>
 
+      {/* Cómo llegó (venta enlazada desde Ventas) */}
+      {cliente.venta && (
+        <div className="ficha-seccion">
+          <div className="ficha-titulo">Cómo llegó</div>
+          <div className="fila-llamada">
+            <span>
+              {[cliente.venta.canal, cliente.venta.origen, cliente.venta.leadMagnet, cliente.venta.fuente]
+                .filter((x, i, arr) => x && arr.indexOf(x) === i)
+                .join(" · ") || "Venta registrada"}
+              {cliente.venta.fechaCierre && <> · cerró el {fFecha(cliente.venta.fechaCierre)}</>}
+              {cliente.venta.plan && <> · {cliente.venta.plan}</>}
+              {cliente.venta.contacto && <span className="pista"> · {cliente.venta.contacto}</span>}
+            </span>
+            <Boton
+              onClick={() => {
+                if (!window.confirm("¿Quitar el vínculo con su llamada de venta? La llamada no se borra.")) return;
+                actualizar((d) => ({
+                  ...d,
+                  clientes: d.clientes.map((c) => {
+                    if (c.id !== cliente.id) return c;
+                    const { venta, ...resto } = c; // eslint-disable-line no-unused-vars
+                    return resto;
+                  }),
+                }));
+              }}
+            >
+              Quitar vínculo
+            </Boton>
+          </div>
+        </div>
+      )}
+
       {/* Mes de prueba */}
       {(cliente.prueba || puedeSerPrueba) && (
         <div className="ficha-seccion">

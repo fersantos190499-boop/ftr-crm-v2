@@ -2,10 +2,9 @@
 // Lo que antes era la app ftr-llamadas, dentro del CRM. Usa las mismas tablas
 // de Supabase (ver ventas/db.js), así que las dos apps funcionan a la vez.
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Boton } from "../components/ui.jsx";
 import Icono from "../components/Icono.jsx";
-import { useVentas } from "./useVentas.js";
 import Hoy from "./Hoy.jsx";
 import Llamadas from "./Llamadas.jsx";
 import Recontactar from "./Recontactar.jsx";
@@ -14,6 +13,9 @@ import Evolucion from "./Evolucion.jsx";
 import Ajustes from "./Ajustes.jsx";
 import { LlamadaForm, CerrarForm, NoCerrarForm, LeadWAForm, RecontactoForm } from "./Formularios.jsx";
 import { DEMO } from "./db.js";
+import { CrmContexto } from "./contexto.js";
+import { mapaVentas } from "./enlace.js";
+import NuevoClienteForm from "../forms/NuevoClienteForm.jsx";
 
 const SUBTABS = [
   ["hoy", "Hoy"],
@@ -83,8 +85,11 @@ function Conectar({ conectar }) {
   );
 }
 
-export default function VentasTab() {
-  const { V, estado, error, aviso, cerrarAviso, acciones, recargar, conectar, desconectar, hoy } = useVentas();
+// `ventas` = useVentas() (vive en App para que Semana también lo use).
+export default function VentasTab({ ventas, doc, actualizar, abrirFicha }) {
+  const { V, estado, error, aviso, cerrarAviso, acciones, recargar, conectar, desconectar, hoy } = ventas;
+  const clientes = doc?.clientes;
+  const crm = useMemo(() => ({ clientes: clientes || [], porVenta: mapaVentas(clientes), abrirFicha }), [clientes, abrirFicha]);
   const [sub, setSub] = useState("hoy");
   const [modal, setModal] = useState(null); // { tipo, dato, pref }
   const [filtro, setFiltro] = useState({ q: "", estado: "", mes: "" });
@@ -126,6 +131,8 @@ export default function VentasTab() {
     else if (a === "prop") acciones.avanzarWA(x, { fecha_propuesta: hoy }, "llamada propuesta");
     else if (a === "enl") acciones.avanzarWA(x, { fecha_enlace: hoy, fecha_propuesta: x.fecha_propuesta || hoy }, "enlace enviado");
     else if (a === "editarWA") setModal({ tipo: "lead", dato: x });
+    else if (a === "alta") setModal({ tipo: "alta", dato: x });
+    else if (a === "ficha") abrirFicha?.(x.id);
     else if (a === "agenda")
       setModal({
         tipo: "llamada",
@@ -143,6 +150,7 @@ export default function VentasTab() {
   };
 
   return (
+    <CrmContexto.Provider value={crm}>
     <div>
       {DEMO && <div className="v-aviso-ambar">Modo demo: datos inventados, no se guarda nada.</div>}
       <div className="chips v-subtabs">
@@ -186,7 +194,17 @@ export default function VentasTab() {
         />
       )}
       {modal?.tipo === "cerrar" && (
-        <CerrarForm llamada={modal.dato} hoy={hoy} onCerrar={cerrarModal} onGuardar={(f) => tras(acciones.cerrar(modal.dato, f))} />
+        <CerrarForm
+          llamada={modal.dato}
+          hoy={hoy}
+          onCerrar={cerrarModal}
+          onGuardar={(f) =>
+            acciones.cerrar(modal.dato, f).then((ok) => {
+              // Venta guardada → directamente al alta del cliente con los datos de la venta
+              if (ok) setModal({ tipo: "alta", dato: { ...modal.dato, estado: "Cerrada", ...f, fecha_cierre: f.fecha_cierre || hoy } });
+            })
+          }
+        />
       )}
       {modal?.tipo === "nocerrar" && (
         <NoCerrarForm llamada={modal.dato} onCerrar={cerrarModal} onGuardar={(m, d) => tras(acciones.noCerrar(modal.dato, m, d))} />
@@ -199,6 +217,18 @@ export default function VentasTab() {
           onCerrar={cerrarModal}
           onGuardar={(fila) => tras(acciones.guardarLeadWA(fila, modal.dato))}
           onBorrar={() => tras(acciones.borrarLeadWA(modal.dato))}
+        />
+      )}
+      {modal?.tipo === "alta" && (
+        <NuevoClienteForm
+          doc={doc}
+          actualizar={actualizar}
+          llamada={modal.dato}
+          onCerrar={cerrarModal}
+          onCreado={(c, como) => {
+            setCopiado(como === "vinculado" ? `Venta vinculada a ${c.nombre}` : `Cliente creado: ${c.nombre}`);
+            setTimeout(() => setCopiado(null), 2500);
+          }}
         />
       )}
       {modal?.tipo === "recontacto" && <RecontactoForm onCerrar={cerrarModal} onGuardar={(fila) => tras(acciones.anadirRecontacto(fila))} />}
@@ -220,5 +250,6 @@ export default function VentasTab() {
         </div>
       )}
     </div>
+    </CrmContexto.Provider>
   );
 }
