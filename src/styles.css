@@ -2007,3 +2007,349 @@ textarea.campo-input {
   cursor: pointer;
   padding: 0 4px;
 }
+
+/* ══ VENTAS (antes app ftr-llamadas) ═════════════ */
+.v-subtabs {
+  margin-bottom: 16px;
+}
+.v-intro {
+  margin: -6px 0 12px;
+}
+.v-h {
+  font-size: 15px;
+  color: var(--ink);
+  margin: 22px 0 10px;
+}
+.v-aviso-ambar {
+  background: var(--amber-bg);
+  color: #7a4f07;
+  border: 1px solid #f0dfb4;
+  border-radius: var(--r-sm);
+  padding: 9px 12px;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+.v-hoy-top {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 14px;
+}
+.v-contadores {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+  margin-bottom: 12px;
+}
+.v-contadores-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+.v-contadores div {
+  display: flex;
+  flex-direction: column;
+}
+.v-contadores strong {
+  font-size: 28px;
+  line-height: 1.2;
+  color: var(--brand-osc);
+}
+.v-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.v-tarjeta {
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 10px 12px;
+  background: var(--surface);
+}
+.v-tarjeta-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: flex-start;
+}
+.v-tarjeta-txt {
+  min-width: 0;
+}
+.v-nombre {
+  color: var(--ink);
+}
+.v-tarjeta-estado {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  flex: none;
+}
+.v-contacto {
+  font-size: 12.5px;
+  color: var(--brand-osc);
+  text-decoration: none;
+  margin-left: 2px;
+}
+.v-contacto:hover {
+  text-decoration: underline;
+}
+.v-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.v-filtros {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.v-filtros .campo-input {
+  flex: 1;
+  min-width: 160px;
+  width: auto;
+}
+.v-periodo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.v-periodo select {
+  width: auto;
+  min-width: 200px;
+}
+.v-seg {
+  display: flex;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 3px;
+  gap: 3px;
+}
+.v-seg button {
+  flex: 1;
+  border: 0;
+  background: none;
+  padding: 7px 6px;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+.v-seg button.activo {
+  background: var(--surface);
+  color: var(--brand-osc);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+.v-opciones {
+  display: grid;
+  gap: 8px;
+}
+.v-opciones button {
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+.v-opciones button:hover {
+  border-color: var(--brand);
+  background: var(--brand-050);
+}
+.v-casilla {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 9px 12px;
+  margin-bottom: 6px;
+}
+.v-casilla-txt {
+  flex: 1;
+  min-width: 0;
+}
+.v-casilla-titulo {
+  font-weight: 600;
+  color: var(--ink);
+}
+.v-casilla-valor {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+.v-casilla-valor strong {
+  font-size: 20px;
+  color: var(--brand-osc);
+  min-width: 34px;
+  text-align: right;
+}
+.v-input-corto {
+  width: 76px !important;
+  display: inline-block;
+  padding: 3px 6px !important;
+}
+.v-seccion {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #e8734a;
+  margin: 16px 0 6px;
+}
+.v-grid2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px;
+  margin-bottom: 4px;
+}
+.v-grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.v-blk {
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  overflow: hidden;
+  background: var(--surface);
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-1);
+}
+.v-blk-cab {
+  color: #fff;
+  font-weight: 700;
+  font-size: 12.5px;
+  letter-spacing: 0.03em;
+  padding: 8px 12px;
+}
+.v-blk table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.v-blk td {
+  padding: 7px 12px;
+  border-top: 1px solid var(--line-2);
+}
+.v-blk td:last-child {
+  text-align: right;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.v-blk tr.v-pct td,
+.v-embudo tr.v-pct td {
+  color: #d2602f;
+}
+.v-embudo {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.v-embudo th {
+  text-align: right;
+  font-size: 12px;
+  color: var(--ink-3);
+  padding: 8px;
+}
+.v-embudo td {
+  text-align: right;
+  padding: 7px 8px;
+  border-top: 1px solid var(--line-2);
+  font-weight: 600;
+  color: var(--ink);
+}
+.v-embudo th:first-child,
+.v-embudo td:first-child {
+  text-align: left;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.v-punto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 5px;
+}
+.v-mover {
+  font: inherit;
+  font-size: 12px;
+  padding: 3px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink-3);
+}
+.v-fila-lm {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line-2);
+}
+.v-sube {
+  color: var(--green);
+  font-weight: 600;
+}
+.v-baja {
+  color: var(--red);
+  font-weight: 600;
+}
+.v-grafica {
+  margin-bottom: 0;
+}
+.v-conectar {
+  max-width: 440px;
+}
+.v-toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 500;
+  box-shadow: var(--shadow-2);
+  z-index: 60;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  max-width: calc(100vw - 32px);
+}
+.v-toast button {
+  background: none;
+  border: 0;
+  color: #f3a37f;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+@media (max-width: 700px) {
+  .v-hoy-top,
+  .v-grid3 {
+    grid-template-columns: 1fr;
+  }
+  .v-grid2 {
+    grid-template-columns: 1fr;
+  }
+  .v-casilla {
+    flex-wrap: wrap;
+  }
+  .v-periodo select {
+    width: 100%;
+  }
+}
+.v-grafica .grafica-eje {
+  font-size: 10px;
+}

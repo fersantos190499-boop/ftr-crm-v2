@@ -14,14 +14,16 @@ import CarrerasTab from "./tabs/CarrerasTab.jsx";
 import CobrosTab from "./tabs/CobrosTab.jsx";
 import ContenidoTab from "./tabs/ContenidoTab.jsx";
 import DatosTab from "./tabs/DatosTab.jsx";
+import VentasTab from "./ventas/VentasTab.jsx";
 import FichaCliente from "./fichas/FichaCliente.jsx";
 import logo from "./assets/logo-blanco-recortado.png";
 
 const TABS = [
   { id: "semana", label: "Semana", icono: "semana", sub: "Todo lo accionable de la semana" },
   { id: "inicio", label: "Inicio", icono: "inicio", sub: "El negocio de un vistazo" },
+  { id: "ventas", label: "Ventas", icono: "embudo", sub: "Leads, llamadas de venta y métricas para la academia" },
   { id: "clientes", label: "Clientes", icono: "clientes", sub: "Tus corredores y su programa" },
-  { id: "llamadas", label: "Llamadas", icono: "telefono", sub: "Renovaciones y optimizaciones" },
+  { id: "llamadas", label: "Seguimiento", icono: "telefono", sub: "Llamadas de renovación y optimización de clientes" },
   { id: "carreras", label: "Carreras", icono: "bandera", sub: "Próximas carreras de tus clientes" },
   { id: "cobros", label: "Cobros", icono: "euro", sub: "Facturación, caja y cobros" },
   { id: "contenido", label: "Contenido", icono: "contenido", sub: "Posts, stories y banco de ideas" },
@@ -155,7 +157,8 @@ function CRM({ onSalir }) {
 
           {tab === "semana" && <SemanaTab doc={data} actualizar={actualizar} abrirFicha={abrirFicha} />}
           {tab === "inicio" && <InicioTab doc={data} irATab={ir} abrirFicha={abrirFicha} />}
-          {tab === "clientes" && <ClientesTab doc={data} actualizar={actualizar} abrirFicha={abrirFicha} />}
+          {tab === "ventas" && <VentasTab />}
+          {tab === "clientes" &&<ClientesTab doc={data} actualizar={actualizar} abrirFicha={abrirFicha} />}
           {tab === "llamadas" && <LlamadasTab doc={data} actualizar={actualizar} abrirFicha={abrirFicha} />}
           {tab === "carreras" && <CarrerasTab doc={data} actualizar={actualizar} abrirFicha={abrirFicha} />}
           {tab === "cobros" && <CobrosTab doc={data} actualizar={actualizar} abrirFicha={abrirFicha} />}
