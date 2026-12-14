@@ -108,18 +108,39 @@ export function coincidenciasCliente(clientes, { nombre, contacto }) {
   return out.sort((a, b) => b.activo - a.activo || peso[a.motivo] - peso[b.motivo]);
 }
 
-// Buscador de clientes por nombre: todas las palabras escritas tienen que estar
-// (sin tildes ni mayúsculas, vale el principio de la palabra: "adri rec").
-export function buscarClientes(clientes, texto, max = 8) {
+// Distancia de edición (para erratas: Adriana / Ariadna = 2).
+function distancia(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++)
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+
+// ¿Esta palabra escrita encaja con esta palabra del nombre? (sin tildes ni mayúsculas)
+// Principio de palabra ("adri"), palabra dentro ("cio" en "recio"), o errata leve.
+function encaja(t, p) {
+  if (p.startsWith(t)) return true;
+  if (t.length >= 3 && (p.includes(t) || (p.length >= 3 && t.startsWith(p)))) return true;
+  return t.length >= 5 && p.length >= 4 && distancia(t, p) <= 2;
+}
+
+// Buscador de clientes. Sin texto: TODOS (activos primero, por nombre), para poder
+// elegir de la lista. Con texto: los que encajan con alguna palabra, primero los que
+// encajan con más palabras.
+export function buscarClientes(clientes, texto) {
   const ts = normaNombre(texto).split(" ").filter(Boolean);
-  if (!ts.length) return [];
+  const orden = (a, b) => esActivo(b) - esActivo(a) || String(a.nombre || "").localeCompare(String(b.nombre || ""), "es");
+  if (!ts.length) return [...(clientes || [])].sort(orden);
   return (clientes || [])
-    .filter((c) => {
-      const ps = normaNombre(c.nombre).split(" ");
-      return ts.every((t) => ps.some((p) => p.startsWith(t)));
+    .map((c) => {
+      const ps = normaNombre(c.nombre).split(" ").filter(Boolean);
+      return { c, n: ts.filter((t) => ps.some((p) => encaja(t, p))).length };
     })
-    .sort((a, b) => esActivo(b) - esActivo(a) || a.nombre.localeCompare(b.nombre))
-    .slice(0, max);
+    .filter((x) => x.n > 0)
+    .sort((a, b) => b.n - a.n || orden(a.c, b.c))
+    .map((x) => x.c);
 }
 
 // Texto corto para avisar: "Ya es cliente activa: Ana López (mismo nombre)".

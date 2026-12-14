@@ -71,18 +71,19 @@ export default function VincularVentaForm({ doc, actualizar, llamada, onCerrar, 
         </>
       )}
       <label className="campo" style={{ marginTop: 12, display: "block" }}>
-        <span className="campo-label">{sugeridos.length ? "¿No es ninguna? Busca por nombre" : "Busca su ficha por nombre"}</span>
-        <input className="campo-input" autoFocus placeholder="Escribe parte del nombre o apellido" value={texto} onChange={(e) => setTexto(e.target.value)} />
+        <span className="campo-label">{sugeridos.length ? "¿No es ninguna? Búscala o elígela de la lista" : "Búscala o elígela de la lista"}</span>
+        <input className="campo-input" autoFocus placeholder="Nombre o apellido (aunque sea con alguna errata)" value={texto} onChange={(e) => setTexto(e.target.value)} />
       </label>
-      {texto.trim() && (
-        <div style={{ marginTop: 6 }}>
-          {encontrados.length ? (
-            encontrados.map((c) => <FilaCliente key={c.id} c={c} onVincular={vincular} />)
-          ) : (
-            <p className="pista">No hay ningún cliente con ese nombre.</p>
-          )}
-        </div>
-      )}
+      <div className="pista" style={{ margin: "4px 0" }}>
+        {texto.trim() ? `${encontrados.length} ${encontrados.length === 1 ? "cliente" : "clientes"}` : `Todos tus clientes (${encontrados.length}), activos primero`}
+      </div>
+      <div className="f-vinc-lista">
+        {encontrados.length ? (
+          encontrados.map((c) => <FilaCliente key={c.id} c={c} onVincular={vincular} />)
+        ) : (
+          <p className="pista">No hay ningún cliente con ese nombre. Borra el texto para ver la lista entera.</p>
+        )}
+      </div>
       <div className="modal-acciones">
         {onCrearNuevo && <Boton onClick={onCrearNuevo}>No está: crear cliente nuevo</Boton>}
         <Boton onClick={onCerrar}>Cancelar</Boton>

@@ -169,11 +169,21 @@ describe("vincular a un cliente que ya existe", () => {
   it("no sugiere solo por apellido si cambia la inicial", () => {
     expect(coincidenciasCliente(cs, { nombre: "Marta García" })).toEqual([]);
   });
-  it("buscador: palabras sueltas o principio de palabra, sin tildes", () => {
+  it("buscador: palabras sueltas, principio o trozo de palabra, sin tildes", () => {
     expect(buscarClientes(cs, "recio").map((c) => c.nombre)).toEqual(["Ariadna Recio Gómez", "Adrián Recio"]);
-    expect(buscarClientes(cs, "adri rec").map((c) => c.nombre)).toEqual(["Adrián Recio"]);
+    expect(buscarClientes(cs, "adri rec")[0].nombre).toBe("Adrián Recio"); // encaja con las 2 palabras
     expect(buscarClientes(cs, "GOMEZ").map((c) => c.nombre)).toEqual(["Ariadna Recio Gómez"]);
-    expect(buscarClientes(cs, "  ")).toEqual([]);
+    expect(buscarClientes(cs, "garc").map((c) => c.nombre)).toEqual(["Laura García"]);
+    expect(buscarClientes(cs, "arcí").map((c) => c.nombre)).toEqual(["Laura García"]);
     expect(buscarClientes(cs, "zzz")).toEqual([]);
+  });
+  it("buscador: tolera erratas (Adriana → Ariadna) y nombre más largo que la ficha", () => {
+    expect(buscarClientes(cs, "Adriana")[0].nombre).toBe("Ariadna Recio Gómez");
+    const adri = cliente({ nombre: "Adri Recio", estado: "Activo" });
+    expect(buscarClientes([adri], "Adriana Recio").map((c) => c.nombre)).toEqual(["Adri Recio"]);
+  });
+  it("buscador sin texto: todos, activos primero y por nombre", () => {
+    expect(buscarClientes(cs, "  ").map((c) => c.nombre)).toEqual(["Ariadna Recio Gómez", "Laura García", "Adrián Recio"]);
+    expect(buscarClientes(cs, "  ")).toHaveLength(3);
   });
 });
