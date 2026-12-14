@@ -2361,3 +2361,197 @@ textarea.campo-input {
   flex-wrap: wrap;
   padding: 3px 0;
 }
+
+/* ══ FINANZAS (antes app ftr-finanzas) ═══════════ */
+.f-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.f-nav-txt {
+  font-size: 17px;
+  color: var(--ink);
+  min-width: 150px;
+  text-align: center;
+}
+.f-cab {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.f-cab .bloque-titulo {
+  margin-bottom: 0;
+}
+.f-cab-der {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.f-pill-ambar {
+  background: var(--amber-bg);
+  color: #8a5a06;
+}
+.f-pill-verde {
+  background: #e4f7ea;
+  color: #15803d;
+}
+.f-gasto {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line-2);
+}
+.f-gasto-fila {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: center;
+}
+.f-gasto-sub {
+  margin-top: 6px;
+  padding-left: 12px;
+}
+.f-num {
+  padding: 6px 8px !important;
+}
+.f-num-fijo {
+  width: 110px;
+  text-align: right;
+}
+.f-pendiente {
+  background: #fffaf2 !important;
+}
+.f-error {
+  border-color: var(--red) !important;
+}
+.f-error-txt {
+  grid-column: 1 / -1;
+  color: var(--red);
+  font-size: 13px;
+  margin-top: 6px;
+}
+.f-nuevo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  align-items: end;
+}
+.f-datos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+.f-datos .campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.f-ingreso {
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 10px 12px;
+}
+.f-ingreso-cuenta {
+  font-size: 14px;
+  margin-top: 4px;
+  color: var(--ink-2);
+}
+.f-ingreso-cuenta b {
+  font-size: 17px;
+  color: var(--brand-osc);
+}
+.f-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+}
+.f-stat {
+  background: var(--surface-2);
+  border-radius: var(--r-sm);
+  padding: 11px 13px;
+  min-width: 0;
+}
+.f-stat-valor {
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--ink);
+  margin-top: 2px;
+}
+.f-tabla td,
+.f-tabla th {
+  white-space: nowrap;
+  text-align: right;
+}
+.f-tabla td:first-child,
+.f-tabla th:first-child {
+  text-align: left;
+  position: sticky;
+  left: 0;
+  background: var(--surface);
+  z-index: 1;
+}
+.f-tabla .f-real {
+  background: #f1f7fa;
+  font-weight: 700;
+}
+.f-total td {
+  font-weight: 800;
+}
+.f-trim {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.f-trim select {
+  width: 80px;
+}
+.f-cat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 130px auto auto auto;
+  gap: 6px;
+  align-items: center;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line-2);
+}
+.f-check {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.f-cat-nueva {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 130px auto;
+  gap: 6px;
+  margin-top: 10px;
+}
+.f-enlace {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+@media (max-width: 700px) {
+  .f-cat {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+  }
+  .f-cat select {
+    grid-column: 1 / 2;
+  }
+}
+.f-ancho {
+  grid-column: 1 / -1;
+}
+.f-datos {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+.f-fila-nueva {
+  grid-column-start: 1;
+}

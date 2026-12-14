@@ -36,7 +36,7 @@ async function copiarTexto(lineas, msg, avisar) {
   }
 }
 
-function Conectar({ conectar }) {
+export function Conectar({ conectar }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [cargando, setCargando] = useState(false);

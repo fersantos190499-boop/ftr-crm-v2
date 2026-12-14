@@ -47,10 +47,37 @@ export function demoInicial() {
       { mes: m, ig_inbound: 10, ig_outbound: 300, ig_lm: 20, recaudado_r: 1200, contratado_r: 1394, prop_inbound: 9, prop_outbound: 6, prop_lm: 4, enl_inbound: 5, enl_outbound: 3, enl_lm: 2 },
       { mes: pm, ig_inbound: 14, ig_outbound: 520, ig_lm: 25, recaudado_r: 900, contratado_r: 900, prop_inbound: 7, prop_outbound: 9, prop_lm: 5, enl_inbound: 4, enl_outbound: 4, enl_lm: 2 },
     ],
+    ...demoFinanzas(m, pm),
     ftr_historico: [
       { id: "h1", nombre: "Lead antiguo", contacto: "@antiguo", canal: "Instagram", fuente: "Inbound DM", etapa: "Sin respuesta", fecha: d(-40) },
       { id: "h3", nombre: "Elena Demo", contacto: "@elena.10k", canal: "Instagram", fuente: "Lead Magnet", etapa: "Setter", categoria: "Frío", fecha: d(-3), observaciones: "Enlace enviado sin reservar (setter)" },
       { id: "h2", nombre: "Otro lead", contacto: "+34 622 000 000", canal: "WhatsApp", fuente: "Inbound DM", etapa: "No cualifica", fecha: d(-30), observaciones: "Quería solo entrenamiento" },
     ],
+  };
+}
+
+// Finanzas de demo: gastos y datos de los dos últimos meses + leads antiguos de hace un año.
+function demoFinanzas(m, pm) {
+  const gasto = (mes, categoria, importe, nota = null) => ({ id: mes + categoria + importe, mes, categoria, importe, nota });
+  const g = (mes, f) => [
+    gasto(mes, "Autónomo", 294),
+    gasto(mes, "Servicios", 86.4 * f),
+    gasto(mes, "Gestor", 60),
+    gasto(mes, "Publicidad", 420 * f),
+    gasto(mes, "Comisiones", 38.2 * f),
+  ];
+  const y = Number(m.slice(0, 4)) - 1;
+  return {
+    ftr_fin_gastos: [...g(pm, 1), gasto(pm, "Otros", 85.5, "Fontanero"), ...g(m, 1.1)],
+    ftr_fin_mes: [
+      { mes: pm, cobrado: null, facturacion: null, seguidores_nuevos: 1800, seguidores_totales: 39100 },
+      { mes: m, seguidores_nuevos: 900, seguidores_totales: 40000 },
+    ],
+    ftr_fin_config: [{ clave: "otros_ingresos", valor: { [pm]: 240 } }],
+    ftr_leads: [
+      { fuente: "Inbound DM", etapa: "Cerrada", fecha_creacion: `${y}-11-03`, fecha_agendada: `${y}-11-05`, fecha_realizada: `${y}-11-08`, fecha_cierre: `${y}-11-08`, valor_contratado: 697, recaudado: 697 },
+      { fuente: "Bienvenida", etapa: "Perdida", fecha_creacion: `${y}-11-10`, fecha_agendada: `${y}-11-12`, fecha_realizada: `${y}-11-14` },
+    ],
+    ftr_bienvenidas: [{ fecha: `${y}-11-15`, cantidad: 240 }],
   };
 }

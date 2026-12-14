@@ -16,6 +16,7 @@ import ContenidoTab from "./tabs/ContenidoTab.jsx";
 import DatosTab from "./tabs/DatosTab.jsx";
 import VentasTab from "./ventas/VentasTab.jsx";
 import { useVentas } from "./ventas/useVentas.js";
+import FinanzasTab from "./finanzas/FinanzasTab.jsx";
 import FichaCliente from "./fichas/FichaCliente.jsx";
 import logo from "./assets/logo-blanco-recortado.png";
 
@@ -27,6 +28,7 @@ const TABS = [
   { id: "llamadas", label: "Seguimiento", icono: "telefono", sub: "Llamadas de renovación y optimización de clientes" },
   { id: "carreras", label: "Carreras", icono: "bandera", sub: "Próximas carreras de tus clientes" },
   { id: "cobros", label: "Cobros", icono: "euro", sub: "Facturación, caja y cobros" },
+  { id: "finanzas", label: "Finanzas", icono: "grafica", sub: "Gastos, beneficio y cuadro de mandos de la academia" },
   { id: "contenido", label: "Contenido", icono: "contenido", sub: "Posts, stories y banco de ideas" },
   { id: "datos", label: "Datos", icono: "datos", sub: "Copias de seguridad y sincronización" },
 ];
@@ -164,6 +166,7 @@ function CRM({ onSalir }) {
           {tab === "llamadas" && <LlamadasTab doc={data} actualizar={actualizar} abrirFicha={abrirFicha} />}
           {tab === "carreras" && <CarrerasTab doc={data} actualizar={actualizar} abrirFicha={abrirFicha} />}
           {tab === "cobros" && <CobrosTab doc={data} actualizar={actualizar} abrirFicha={abrirFicha} />}
+          {tab === "finanzas" && <FinanzasTab doc={data} ventas={ventas} />}
           {tab === "contenido" && <ContenidoTab doc={data} actualizar={actualizar} />}
           {tab === "datos" && (
             <DatosTab doc={data} exportar={exportar} importar={importar} sincronizarAhora={sincronizarAhora} />

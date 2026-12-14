@@ -20,7 +20,20 @@ export const authVentas = crearAuth({
 export const DEMO = typeof location !== "undefined" && new URLSearchParams(location.search).has("demo");
 
 export const TABLAS = ["ftr_llamadas", "ftr_wa_inbounds", "ftr_totales_mes", "ftr_historico", "ftr_lead_magnets"];
-const CLAVES = { ftr_llamadas: "id", ftr_wa_inbounds: "id", ftr_totales_mes: "mes", ftr_historico: "id", ftr_lead_magnets: "nombre" };
+// Finanzas vive en el mismo proyecto (mismas tablas que la app ftr-finanzas).
+export const TABLAS_FIN = ["ftr_fin_gastos", "ftr_fin_mes", "ftr_fin_config"];
+// Tablas antiguas de leads: solo lectura, para meses anteriores a Ventas en el cuadro de mandos.
+export const TABLAS_LEADS_ANTIGUAS = ["ftr_leads", "ftr_bienvenidas"];
+const CLAVES = {
+  ftr_llamadas: "id",
+  ftr_wa_inbounds: "id",
+  ftr_totales_mes: "mes",
+  ftr_historico: "id",
+  ftr_lead_magnets: "nombre",
+  ftr_fin_gastos: "id",
+  ftr_fin_mes: "mes",
+  ftr_fin_config: "clave",
+};
 
 export class SinSesion extends Error {
   constructor() {
@@ -55,7 +68,7 @@ const copia = (x) => JSON.parse(JSON.stringify(x));
 const uid = () => Math.random().toString(36).slice(2, 12);
 function tablaDemo(t) {
   if (!demoDB) demoDB = demoInicial();
-  return demoDB[t];
+  return (demoDB[t] = demoDB[t] || []);
 }
 
 export const db = {
