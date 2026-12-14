@@ -38,7 +38,23 @@ export async function cargar() {
   return data && typeof data === "object" ? data : null;
 }
 
-// Upsert de la fila id=1 con el documento completo.
+// Guarda SOLO si en Supabase sigue la revisión `revBase` (meta.rev).
+// Es un único UPDATE con la condición en el WHERE, así que es atómico:
+// si otro dispositivo guardó antes, no toca nada y devuelve false.
+export async function guardarSiRev(data, revBase) {
+  const filtroRev = revBase ? `eq.${revBase}` : "is.null";
+  const url = `${SUPABASE_URL}/rest/v1/${TABLA}?id=eq.${FILA_ID}&data->meta->>rev=${filtroRev}&select=id`;
+  const res = await fetch(url, {
+    method: "PATCH",
+    headers: { ...(await cabeceras()), Prefer: "return=representation" },
+    body: JSON.stringify({ data, updated_at: new Date().toISOString() }),
+  });
+  if (!res.ok) throw new Error(`Supabase guardar ${res.status}`);
+  const filas = await res.json();
+  return filas.length === 1;
+}
+
+// Upsert de la fila con el documento completo (solo cuando la fila aún no tiene datos).
 export async function guardar(data) {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${TABLA}`, {
     method: "POST",

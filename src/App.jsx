@@ -57,7 +57,8 @@ export default function App() {
 }
 
 function CRM({ onSalir }) {
-  const { data, actualizar, listo, sync, ultimaSync, sincronizarAhora, exportar, importar } = useStore();
+  const { data, actualizar, listo, sync, ultimaSync, sincronizarAhora, exportar, importar, aviso, cerrarAviso } =
+    useStore();
   const [tab, setTab] = useState("semana");
   const [fichaId, setFichaId] = useState(null);
   const [menu, setMenu] = useState(false);
@@ -134,6 +135,15 @@ function CRM({ onSalir }) {
         </div>
 
         <main className="app-main-inner">
+          {aviso && (
+            <div className="aviso-sync" role="status">
+              <Icono nombre="sync" size={15} />
+              <span>{aviso}</span>
+              <button onClick={cerrarAviso} aria-label="Cerrar aviso">
+                ×
+              </button>
+            </div>
+          )}
           <header className="pag-cab">
             <div>
               <h1 className="pag-titulo">{actual.label}</h1>
